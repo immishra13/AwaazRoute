@@ -34,11 +34,14 @@ const TEST_CASES = [
 ];
 
 let passed = 0;
+let flaggedReal = 0;
 for (const t of TEST_CASES) {
   const r = predictTokens(tokenize(t.text), model);
   const ok = r.category === t.expected;
   if (ok) passed++;
-  const review = r.confidence < HUMAN_REVIEW_THRESHOLD ? " [HUMAN REVIEW]" : "";
+  const needsReview = r.confidence < HUMAN_REVIEW_THRESHOLD;
+  if (needsReview) flaggedReal++;
+  const review = needsReview ? " [HUMAN REVIEW]" : "";
   console.log(
     `${ok ? "PASS" : "FAIL"} | ${r.confidence.toFixed(2)} | ${byId[r.category].label} | priority: ${priorityFor(t.text)}${review}\n     "${t.text}"${ok ? "" : `  (expected: ${byId[t.expected].label})`}`
   );
@@ -51,7 +54,10 @@ console.log(
 );
 
 console.log(`\n${passed}/${TEST_CASES.length} category checks passed.`);
-if (passed !== TEST_CASES.length || junk.confidence >= HUMAN_REVIEW_THRESHOLD) {
+console.log(
+  `Human-review flags on real inputs: ${flaggedReal}/${TEST_CASES.length} (the 80% safeguard must trigger on a genuine complaint, not only on junk).`
+);
+if (passed !== TEST_CASES.length || junk.confidence >= HUMAN_REVIEW_THRESHOLD || flaggedReal === 0) {
   console.log("TEST FAILED — model needs more training data or tuning.");
   process.exit(1);
 }
