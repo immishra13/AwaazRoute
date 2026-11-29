@@ -88,7 +88,7 @@ Add your own samples to `training-data.js` (same `{ text, category }` shape), re
 ## Honest limits
 
 - The demo classifier is trained on **144 synthetic sample complaints** written for this demo. It is a real, working classifier — but its accuracy is **not** production accuracy. Real deployment would need a large, real, labelled dataset and proper evaluation.
-- Test results on this repo (14 fresh inputs, none in training data): **14/14 correct**, and a nonsense input correctly gets low confidence and is flagged for human review. Run `node test.js` yourself to verify.
+- Test results on this repo (14 fresh inputs, none in training data): **14/14 correct**, and a nonsense input correctly gets low confidence and is flagged for human review. 6 of the 14 correct answers still went to human review (confidence under 80%) — right answer, low confidence — and `test.js` now asserts that at least one genuine input is flagged, so the safeguard stays tested. Run `node test.js` yourself to verify.
 - The demo does **not** call Gnani APIs — it uses the browser's Web Speech API. Gnani Prisma / Evon / Timbre are the intended production voice layer.
 - This app suggests a destination — it does **not** file, submit, or decide anything on the user's behalf.
 
